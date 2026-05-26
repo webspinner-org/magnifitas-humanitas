@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magnifica Humanitas — A Visual Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d1a30;
+    --indigo:#0e1138;
+    --indigo2:#1b2060;
+    --indigo3:#2a2f6b;
+    --gold:#c9a227;
+    --gold-light:#e6c45e;
+    --gold-soft:#efdca6;
+    --ivory:#f7f2e7;
+    --paper:#fbf8f1;
+    --paper-dim:#ece4d2;
+    --line:rgba(201,162,39,.32);
+    --disp:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --serif:'Spectral', Georgia, serif;
+    --ui:'Inter', system-ui, -apple-system, Segoe UI, sans-serif;
+    --maxw:1280px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--serif);
+    background:#06081c;
+    color:var(--paper);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Stage & slides ---------- */
+  .stage{position:fixed;inset:0;}
+  .slide{
+    position:absolute;inset:0;
+    display:none;
+    align-items:center;justify-content:center;
+    opacity:0;
+    transition:opacity .55s ease;
+    background:
+      radial-gradient(120% 90% at 80% -10%, rgba(201,162,39,.10), transparent 55%),
+      linear-gradient(160deg, #0c0f2e 0%, #0a0c24 55%, #07091c 100%);
+  }
+  .slide.active{display:flex;opacity:1;animation:fade .6s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Inner wrapper — centered by the slide flexbox, with a safe area that clears the fixed HUD */
+  .wrap{
+    position:relative;z-index:3;
+    width:100%;max-width:var(--maxw);
+    max-height:100%;
+    padding:clamp(58px,8vh,86px) clamp(32px,6vw,90px) clamp(64px,9vh,88px);
+    display:flex;flex-direction:column;justify-content:center;
+    overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(201,162,39,.4) transparent;
+  }
+  .wrap::-webkit-scrollbar{width:7px;height:7px}
+  .wrap::-webkit-scrollbar-thumb{background:rgba(201,162,39,.4);border-radius:4px}
+
+  /* ---------- Media / placeholder ---------- */
+  .media{position:relative;overflow:hidden;border-radius:14px;background:
+      radial-gradient(130% 120% at 30% 0%, #25295f 0%, #161a48 45%, #0c0f30 100%);}
+  .media img{width:100%;height:100%;object-fit:cover;display:block}
+  .media.cover{position:absolute;inset:0;border-radius:0;z-index:0}
+  .media.cover::after{
+    content:"";position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg, rgba(6,8,24,.55) 0%, rgba(6,8,24,.30) 35%, rgba(6,8,24,.78) 100%);
+  }
+  /* placeholder */
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:.7rem;padding:8%;
+    background:
+      radial-gradient(120% 120% at 50% 18%, rgba(230,196,94,.14), transparent 60%),
+      repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 14px, transparent 14px 28px);
+  }
+  .ph .ph-mark{font-size:clamp(28px,4vw,46px);color:var(--gold-light);opacity:.8;line-height:1}
+  .ph .ph-tag{font-family:var(--ui);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold-light);opacity:.85;border:1px solid var(--line);padding:4px 10px;border-radius:30px}
+  .ph .ph-file{font-family:var(--ui);font-size:clamp(12px,1.3vw,15px);color:#cdd2f0;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:5px 11px;border-radius:7px;word-break:break-all}
+  .ph .ph-cap{font-family:var(--serif);font-size:clamp(12px,1.25vw,15px);color:#aeb3d6;max-width:34ch;line-height:1.45;font-style:italic}
+  .media.cover .ph{justify-content:flex-end;align-items:flex-start;padding:0;}
+  .media.cover .ph .ph-mark,.media.cover .ph .ph-cap{display:none}
+  .media.cover .ph .ph-tag{position:absolute;top:18px;left:18px}
+  .media.cover .ph .ph-file{position:absolute;bottom:18px;left:18px;font-size:12px}
+
+  /* ---------- Typography helpers ---------- */
+  .eyebrow{font-family:var(--ui);font-weight:600;font-size:clamp(11px,1.05vw,13px);
+    letter-spacing:.26em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.9rem;
+    display:flex;align-items:center;gap:.7rem}
+  .eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  h1{font-family:var(--disp);font-weight:600;line-height:.98;letter-spacing:.01em}
+  h2{font-family:var(--disp);font-weight:600;font-size:clamp(30px,4.6vw,62px);line-height:1.02;
+    color:var(--paper);margin-bottom:.5rem}
+  h2 .accent{color:var(--gold-light)}
+  .lead{font-size:clamp(16px,1.7vw,22px);line-height:1.45;color:#e7e3d4;max-width:46ch;font-weight:300;margin:.4rem 0 1.1rem}
+  .points{list-style:none;display:flex;flex-direction:column;gap:.72rem;margin:.3rem 0}
+  .points li{position:relative;padding-left:1.7rem;font-size:clamp(14px,1.45vw,18px);line-height:1.4;color:#e9e6d8}
+  .points li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, var(--gold-light), var(--gold));box-shadow:0 0 10px rgba(230,196,94,.5)}
+  .points li b{color:#fff;font-weight:600}
+  .points li .p{font-family:var(--ui);font-size:.72em;color:var(--gold-light);opacity:.8}
+  blockquote{font-family:var(--disp);font-style:italic;font-size:clamp(18px,2.1vw,29px);line-height:1.22;
+    color:#fff;border-left:2px solid var(--gold);padding-left:1.1rem;margin:.4rem 0;max-width:30ch}
+  blockquote cite{display:block;font-family:var(--ui);font-style:normal;font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--gold-light);margin-top:.7rem;opacity:.85}
+  .ref{font-family:var(--ui);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:#8b90b8;margin-top:1.1rem}
+
+  /* ---------- Layout: split ---------- */
+  .slide.split .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,4.5vw,72px);align-items:center}
+  .slide.split.reverse .wrap{grid-template-columns:.95fr 1.05fr}
+  .slide.split.reverse .content{order:2;padding-left:clamp(12px,1.8vw,32px)}
+  .slide.split .media.inline{height:min(70vh,560px);box-shadow:0 30px 70px rgba(0,0,0,.5);
+    border:1px solid rgba(230,196,94,.18)}
+
+  /* ---------- Layout: title & divider (cover) ---------- */
+  .slide.divider .wrap,.slide.title .wrap{align-items:flex-start;text-align:left}
+  .slide.title h1{font-size:clamp(48px,9.5vw,132px)}
+  .slide.title .subtitle{font-family:var(--disp);font-weight:400;font-style:italic;
+    font-size:clamp(19px,2.7vw,34px);color:var(--gold-soft);line-height:1.15;margin-top:1rem;max-width:24ch}
+  .slide.title .meta{font-family:var(--ui);font-size:clamp(12px,1.2vw,15px);letter-spacing:.08em;color:#c8cbe6;
+    margin-top:2.2rem;line-height:1.7;border-top:1px solid var(--line);padding-top:1.1rem;max-width:42ch}
+  .slide.title .kicker{font-family:var(--ui);font-weight:600;letter-spacing:.32em;text-transform:uppercase;
+    font-size:clamp(11px,1.2vw,14px);color:var(--gold-light);margin-bottom:1.4rem}
+
+  .slide.divider .chap-no{font-family:var(--disp);font-style:italic;font-size:clamp(60px,12vw,150px);
+    color:rgba(230,196,94,.22);line-height:.8;margin-bottom:.4rem}
+  .slide.divider h1{font-size:clamp(34px,6vw,84px);font-weight:600;max-width:18ch}
+  .slide.divider .sub{font-family:var(--disp);font-style:italic;color:var(--gold-soft);
+    font-size:clamp(17px,2.2vw,28px);margin-top:1rem;max-width:34ch}
+  .slide.divider .eyebrow{margin-bottom:1.1rem}
+
+  /* ---------- Layout: feature (full-bleed + card) ---------- */
+  .slide.feature .wrap{max-width:var(--maxw)}
+  .slide.feature .card{background:linear-gradient(180deg, rgba(10,12,40,.74), rgba(8,10,30,.84));
+    backdrop-filter:blur(3px);border:1px solid rgba(230,196,94,.2);border-radius:16px;
+    padding:clamp(24px,3.4vw,46px);max-width:min(640px,90%);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+
+  /* ---------- Component: facts grid ---------- */
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem 1.6rem;margin:.4rem 0 .2rem}
+  .facts .f{border-top:1px solid var(--line);padding-top:.6rem}
+  .facts .f .k{font-family:var(--ui);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.18rem}
+  .facts .f .v{font-size:clamp(14px,1.4vw,17px);color:#ece9da;line-height:1.3}
+
+  /* ---------- Component: two-column compare ---------- */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:.3rem}
+  .compare .col{border:1px solid rgba(230,196,94,.16);border-radius:13px;padding:clamp(16px,2vw,26px);
+    background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01))}
+  .compare .col.babel{border-color:rgba(180,90,70,.35);background:linear-gradient(180deg, rgba(120,40,30,.16), rgba(60,20,20,.05))}
+  .compare .col.jerus{border-color:rgba(230,196,94,.35);background:linear-gradient(180deg, rgba(201,162,39,.14), rgba(120,90,20,.04))}
+  .compare h3{font-family:var(--disp);font-size:clamp(20px,2.4vw,30px);font-weight:600;margin-bottom:.5rem}
+  .compare .babel h3{color:#e7a48f}
+  .compare .jerus h3{color:var(--gold-light)}
+  .compare ul{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+  .compare li{font-size:clamp(13px,1.3vw,16px);line-height:1.32;color:#e4e1d3;padding-left:1.1rem;position:relative}
+  .compare li::before{content:"›";position:absolute;left:0;color:var(--gold-light);opacity:.7}
+
+  /* ---------- Component: timeline ---------- */
+  .timeline{display:flex;flex-direction:column;gap:.5rem;margin-top:.4rem;max-height:58vh;overflow:auto;padding-right:6px}
+  .timeline .t{display:grid;grid-template-columns:92px 1fr;gap:1rem;align-items:baseline;
+    border-left:2px solid var(--line);padding:.32rem 0 .32rem 1.1rem;margin-left:4px;position:relative}
+  .timeline .t::before{content:"";position:absolute;left:-6px;top:.7em;width:10px;height:10px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 9px rgba(230,196,94,.6)}
+  .timeline .yr{font-family:var(--disp);font-style:italic;font-size:clamp(16px,1.9vw,23px);color:var(--gold-light)}
+  .timeline .ev{font-size:clamp(13px,1.32vw,16px);color:#e7e4d6;line-height:1.32}
+  .timeline .ev b{color:#fff}
+
+  /* ---------- Component: principle cards ---------- */
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem;margin-top:.5rem}
+  .grid5 .pc{border:1px solid rgba(230,196,94,.18);border-radius:12px;padding:clamp(12px,1.5vw,18px);
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.008));display:flex;flex-direction:column;gap:.4rem}
+  .grid5 .pc .n{font-family:var(--disp);font-style:italic;color:var(--gold);font-size:1.4rem;line-height:1}
+  .grid5 .pc h4{font-family:var(--disp);font-size:clamp(16px,1.7vw,21px);font-weight:600;color:#fff;line-height:1.05}
+  .grid5 .pc p{font-size:clamp(11px,1.12vw,13.5px);line-height:1.34;color:#d6d3c6}
+
+  /* paths grid (civilization of love) */
+  .paths{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;margin-top:.5rem}
+  .paths .pa{border:1px solid rgba(230,196,94,.18);border-radius:12px;padding:clamp(12px,1.4vw,16px);
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.008))}
+  .paths .pa .n{font-family:var(--disp);font-style:italic;color:var(--gold);font-size:1.3rem}
+  .paths .pa h4{font-family:var(--disp);font-size:clamp(14px,1.5vw,19px);font-weight:600;color:#fff;line-height:1.06;margin:.2rem 0 .3rem}
+  .paths .pa p{font-size:clamp(10.5px,1.05vw,12.5px);line-height:1.3;color:#d6d3c6}
+
+  /* four-call list (conclusion) */
+  .calls{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;margin-top:.5rem}
+  .calls .c{border-left:2px solid var(--gold);padding:.3rem 0 .3rem 1rem}
+  .calls .c h4{font-family:var(--disp);font-size:clamp(18px,2vw,26px);font-weight:600;color:var(--gold-light)}
+  .calls .c p{font-size:clamp(12.5px,1.25vw,15px);line-height:1.35;color:#e2dfd1;margin-top:.15rem}
+
+  /* ---------- Chrome: progress, hud, nav ---------- */
+  .progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-light));
+    z-index:50;transition:width .45s ease;box-shadow:0 0 12px rgba(230,196,94,.6)}
+  .hud{position:fixed;z-index:40;font-family:var(--ui)}
+  .hud.tl{top:20px;left:24px;display:flex;align-items:center;gap:12px}
+  .hud .chip{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);
+    background:linear-gradient(180deg,var(--gold-light),var(--gold));padding:5px 12px;border-radius:30px;font-weight:600}
+  .hud .doctitle{font-family:var(--disp);font-style:italic;font-size:15px;color:#cfd2ec;opacity:.8}
+  .hud.br{bottom:18px;right:24px;display:flex;align-items:center;gap:14px;color:#aeb2d4;font-size:13px}
+  .counter b{color:#fff;font-weight:600}
+  .navbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--gold-light);font-size:18px;cursor:pointer;display:grid;place-items:center;transition:.2s}
+  .navbtn:hover{background:rgba(230,196,94,.16);border-color:var(--gold)}
+  .menubtn{position:fixed;top:18px;right:24px;z-index:40}
+
+  /* edge click zones */
+  .edge{position:fixed;top:0;bottom:0;width:9%;z-index:35;cursor:pointer}
+  .edge.left{left:0}.edge.right{right:0}
+  .edge:hover{background:linear-gradient(90deg,rgba(230,196,94,.06),transparent)}
+  .edge.right:hover{background:linear-gradient(270deg,rgba(230,196,94,.06),transparent)}
+
+  .hint{position:fixed;bottom:18px;left:24px;z-index:40;font-family:var(--ui);font-size:12px;color:#8186ad;
+    display:flex;gap:8px;align-items:center}
+  .hint kbd{font-family:var(--ui);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-size:11px;color:#cdd1ee}
+
+  /* ---------- TOC overlay ---------- */
+  .toc{position:fixed;inset:0;z-index:60;background:rgba(6,8,22,.92);backdrop-filter:blur(8px);
+    display:none;padding:clamp(40px,6vw,80px);overflow:auto}
+  .toc.open{display:block;animation:fade .3s ease}
+  .toc h3{font-family:var(--disp);font-size:clamp(28px,4vw,46px);color:var(--gold-light);font-weight:600;margin-bottom:.2rem}
+  .toc .sb{font-family:var(--ui);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#9398bf;margin-bottom:1.6rem}
+  .toc ol{list-style:none;column-width:300px;column-gap:46px}
+  .toc li{break-inside:avoid;margin-bottom:.5rem;padding:.45rem .6rem;border-radius:8px;cursor:pointer;
+    display:flex;gap:.8rem;align-items:baseline;transition:.15s}
+  .toc li:hover{background:rgba(230,196,94,.1)}
+  .toc li .num{font-family:var(--disp);font-style:italic;color:var(--gold);width:2ch;text-align:right;flex:none}
+  .toc li .ti{font-size:15px;color:#e6e3d6}
+  .toc li .cc{font-family:var(--ui);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7c81a8;display:block}
+  .toc .close{position:absolute;top:24px;right:30px}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:880px){
+    .slide.split .wrap,.slide.split.reverse .wrap{grid-template-columns:1fr;gap:20px}
+    .slide.split .content{order:1}.slide.split.reverse .content{order:1}
+    .slide.split .media.inline{height:34vh;order:0}
+    .compare,.facts,.calls{grid-template-columns:1fr}
+    .grid5,.paths{grid-template-columns:1fr 1fr}
+    .hud .doctitle{display:none}
+    .wrap{padding:64px 22px 70px}
+  }
+  @media (max-width:560px){ .grid5,.paths{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="hud tl">
+  <span class="chip" id="chip">Introduction</span>
+  <span class="doctitle">Magnifica Humanitas</span>
+</div>
+<button class="navbtn menubtn" id="menuBtn" title="Index (M)">≡</button>
+
+<div class="stage" id="stage">
+
+  <!-- 1 · TITLE -->
+  <section class="slide title" data-chapter="Introduction" data-title="Title">
+    <figure class="media cover"><img src="images/01-title-hero.png" alt="A dawn sky over a half-built luminous city; on the left a great unfinished tower dissolves into shadow, on the right a warmly glowing walled holy city — the choice between Babel and Jerusalem. Wide cinematic establishing shot with open sky." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="kicker">Encyclical Letter of His Holiness Pope Leo XIV</div>
+      <h1>Magnifica<br>Humanitas</h1>
+      <div class="subtitle">On safeguarding the human person in the time of artificial intelligence</div>
+      <div class="meta">Given at Rome, Saint Peter's · 15 May 2026 · The second year of his Pontificate<br>Signed on the 135th anniversary of Leo XIII's <i>Rerum Novarum</i></div>
+    </div>
+  </section>
+
+  <!-- 2 · OVERVIEW -->
+  <section class="slide split" data-chapter="Introduction" data-title="At a Glance">
+    <div class="content">
+      <div class="eyebrow">At a Glance</div>
+      <h2>The Church meets <span class="accent">the age of AI</span></h2>
+      <p class="lead">Pope Leo XIV's first encyclical extends the Church's Social Doctrine — the tradition begun by <i>Rerum Novarum</i> — into the world of artificial intelligence, robotics, and digital power.</p>
+      <div class="facts">
+        <div class="f"><div class="k">Author</div><div class="v">Pope Leo XIV — his first encyclical</div></div>
+        <div class="f"><div class="k">Signed</div><div class="v">15 May 2026, Rome</div></div>
+        <div class="f"><div class="k">Addressed to</div><div class="v">All the faithful &amp; "all men and women of goodwill"</div></div>
+        <div class="f"><div class="k">Shape</div><div class="v">Introduction · 5 chapters · conclusion · 245 paragraphs</div></div>
+        <div class="f"><div class="k">Guiding image</div><div class="v">Babel vs. the rebuilding of Jerusalem</div></div>
+        <div class="f"><div class="k">Core conviction</div><div class="v">"Technology is never neutral" (¶9)</div></div>
+      </div>
+    </div>
+    <figure class="media inline"><img src="images/02-overview.png" alt="A radiant open book of light resting on parchment, its pages turning into streams of golden data and gentle circuitry rising toward a soft halo of dawn light; reverent, scholarly, hopeful." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 3 · PIVOTAL CHOICE -->
+  <section class="slide split reverse" data-chapter="Introduction" data-title="The Pivotal Choice">
+    <div class="content">
+      <div class="eyebrow">The Pivotal Choice · ¶1–10</div>
+      <h2>Babel — or <span class="accent">Jerusalem</span></h2>
+      <p class="lead">"Humanity is today facing a pivotal choice: either to construct a new Tower of Babel or to build the city in which God and humanity dwell together." (¶1)</p>
+      <div class="compare">
+        <div class="col babel"><h3>The Tower of Babel</h3><ul>
+          <li>Pride and self-sufficiency without God</li>
+          <li>"A single language, a single technology, a single direction"</li>
+          <li>Efficiency over dignity; uniformity over communion</li>
+          <li>Ends in dispersion, not unity</li>
+        </ul></div>
+        <div class="col jerus"><h3>Rebuilding Jerusalem</h3><ul>
+          <li>Nehemiah: prayer, listening, shared work</li>
+          <li>"Rebuilds relationships before rebuilding with stones"</li>
+          <li>Each family given a section of the wall</li>
+          <li>Communion drawn out of plurality</li>
+        </ul></div>
+      </div>
+    </div>
+    <figure class="media inline"><img src="images/03-babel-vs-jerusalem.png" alt="A diptych: on one side a colossal, cold, monolithic tower riddled with collapsing scaffolding and glaring screens; on the other a warm, walled city being rebuilt by many people working together by golden lamplight. Symbolic, painterly." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 4 · BUILDING FOR THE COMMON GOOD -->
+  <section class="slide split" data-chapter="Introduction" data-title="Remaining Human">
+    <div class="content">
+      <div class="eyebrow">Building Well · ¶11–16</div>
+      <h2>Remaining <span class="accent">human</span></h2>
+      <p class="lead">To build a city on the common good rests on four foundations:</p>
+      <ul class="points">
+        <li><b>A firm relationship with God</b> — "our heart is restless until it rests in you" <span class="p">¶11</span></li>
+        <li><b>Accepting our limits</b> — not as errors to be corrected <span class="p">¶12</span></li>
+        <li><b>Shared responsibility &amp; courage</b> — "all are given their own section of the wall" <span class="p">¶13</span></li>
+        <li><b>An evangelical language</b> — neither naïve enthusiasm nor unfounded fear <span class="p">¶14</span></li>
+      </ul>
+      <blockquote>Be builders of communion, rather than architects of Babel.<cite>¶16</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/04-construction-site.png" alt="Many diverse hands of all ages laying golden, glowing stones together to build a wall at dawn — scientists, workers, families, elders — a luminous construction site of hope and cooperation. Warm, dignified." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 5 · CHAPTER ONE DIVIDER -->
+  <section class="slide divider" data-chapter="Chapter One" data-title="Ch. 1 — A Dynamic Approach">
+    <figure class="media cover"><img src="images/05-ch1-divider.png" alt="A long cand-lit corridor or colonnade stretching back through time, each arch glowing with warm light, suggesting a living tradition journeying through history. Atmospheric, deep perspective, calm space for text." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="eyebrow">Chapter One</div>
+      <div class="chap-no">I</div>
+      <h1>A Dynamic Approach Faithful to the Gospel</h1>
+      <div class="sub">Social Doctrine as a living, shared discernment — not a fixed handbook</div>
+    </div>
+  </section>
+
+  <!-- 6 · SOCIAL DOCTRINE TIMELINE -->
+  <section class="slide" data-chapter="Chapter One" data-title="135 Years of Social Doctrine">
+    <div class="wrap">
+      <div class="eyebrow">A Living Tradition · ¶28–45</div>
+      <h2>135 years of reading the <span class="accent">"new things"</span></h2>
+      <div class="timeline">
+        <div class="t"><span class="yr">1891</span><span class="ev"><b>Rerum Novarum</b> — Leo XIII founds modern Social Doctrine: the dignity of work, fair wages, the human person before capital.</span></div>
+        <div class="t"><span class="yr">1931</span><span class="ev"><b>Quadragesimo Anno</b> — Pius XI names the principle of <b>subsidiarity</b>; injustice in structures, not only individuals.</span></div>
+        <div class="t"><span class="yr">1940s</span><span class="ev"><b>Pius XII</b> — natural law, the rule of law over force, the roots of an international order of peace.</span></div>
+        <div class="t"><span class="yr">1961–63</span><span class="ev"><b>John XXIII</b> — <i>Mater et Magistra</i>, <i>Pacem in Terris</i>: human rights as a shared framework for all peoples.</span></div>
+        <div class="t"><span class="yr">1965</span><span class="ev"><b>Vatican II / Gaudium et Spes</b> — a Church close to humanity; interpret the signs of the times.</span></div>
+        <div class="t"><span class="yr">1967</span><span class="ev"><b>Paul VI</b> — <i>Populorum Progressio</i>: development is "the new name for peace."</span></div>
+        <div class="t"><span class="yr">1981–91</span><span class="ev"><b>John Paul II</b> — <i>Laborem Exercens</i>, <i>Centesimus Annus</i>: work, solidarity, a tempered view of the market.</span></div>
+        <div class="t"><span class="yr">2009</span><span class="ev"><b>Benedict XVI</b> — <i>Caritas in Veritate</i>: charity in truth at the heart of development.</span></div>
+        <div class="t"><span class="yr">2015–24</span><span class="ev"><b>Francis</b> — <i>Laudato Si'</i>, <i>Fratelli Tutti</i>: integral ecology, social friendship, the cry of the poor.</span></div>
+        <div class="t"><span class="yr">2026</span><span class="ev"><b>Magnifica Humanitas</b> — Leo XIV brings the tradition to bear on artificial intelligence.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · CHAPTER TWO DIVIDER -->
+  <section class="slide divider" data-chapter="Chapter Two" data-title="Ch. 2 — Foundations & Principles">
+    <figure class="media cover"><img src="images/07-ch2-divider.png" alt="A luminous cornerstone of marble and light at the foundation of a great building, radiating warm gold; faint sacred geometry in the architecture above. Solid, reverent, foundational." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="eyebrow">Chapter Two</div>
+      <div class="chap-no">II</div>
+      <h1>Foundations &amp; Principles of Social Doctrine</h1>
+      <div class="sub">Dignity, and the five principles that protect it in the age of AI</div>
+    </div>
+  </section>
+
+  <!-- 8 · IMAGE OF GOD / INFINITE DIGNITY -->
+  <section class="slide split reverse" data-chapter="Chapter Two" data-title="Infinite Dignity">
+    <div class="content">
+      <div class="eyebrow">The Human Person · ¶48–58</div>
+      <h2>An <span class="accent">infinite</span> dignity</h2>
+      <p class="lead">Every person is created in the image and likeness of the Triune God (Gen 1:26–27) — willed, created, and loved into being.</p>
+      <ul class="points">
+        <li>Dignity does <b>not</b> depend on ability, wealth, output, or success <span class="p">¶51</span></li>
+        <li><b>Ontological dignity</b> belongs to every human "simply by virtue of existing" <span class="p">¶52</span></li>
+        <li>Against the ideology that each person must "earn or justify his or her own worth" <span class="p">¶51</span></li>
+      </ul>
+      <blockquote>Every human person possesses an infinite dignity.<cite>Dignitas Infinita · ¶53</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/08-image-of-god.png" alt="A single human face turned toward warm light, rendered with fresco-like reverence; a faint golden halo and constellation lines suggesting being known and loved. Tender, dignified, every-person rather than idealized." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 9 · FIVE PRINCIPLES -->
+  <section class="slide" data-chapter="Chapter Two" data-title="The Five Principles">
+    <div class="wrap">
+      <div class="eyebrow">Principles for Discernment · ¶59–81</div>
+      <h2>Five principles to <span class="accent">protect the person</span></h2>
+      <div class="grid5">
+        <div class="pc"><span class="n">i</span><h4>Common Good</h4><p>"The social expression of the dignity recognized in every person." A "plus" greater than the sum of interests.</p></div>
+        <div class="pc"><span class="n">ii</span><h4>Universal Destination of Goods</h4><p>The earth is for all — now including data, algorithms, platforms &amp; patents.</p></div>
+        <div class="pc"><span class="n">iii</span><h4>Subsidiarity</h4><p>Decide at the closest level. Today the "highest level" is often Big Tech, not the State.</p></div>
+        <div class="pc"><span class="n">iv</span><h4>Solidarity</h4><p>"No one is saved alone." The digital ecosystem can be shared — or monopolized.</p></div>
+        <div class="pc"><span class="n">v</span><h4>Social Justice</h4><p>"Begins with the least among us." Treatment of migrants is the litmus test.</p></div>
+      </div>
+      <div class="ref">These principles must be held together — they relate to and complete one another (¶46)</div>
+    </div>
+  </section>
+
+  <!-- 10 · INTEGRAL DEVELOPMENT + EXAMEN -->
+  <section class="slide split" data-chapter="Chapter Two" data-title="The Decisive Question">
+    <div class="content">
+      <div class="eyebrow">Integral Development · ¶82–89</div>
+      <h2>The <span class="accent">decisive</span> question</h2>
+      <p class="lead">Development is authentic only if it is "integral" — fostering "each man and the whole man." Every technology must be tested against one question:</p>
+      <blockquote>Does it truly help individuals and peoples to become more humane and fraternal?<cite>¶85 · cf. ¶129</cite></blockquote>
+      <ul class="points">
+        <li><b>An examen for the Church</b> — Social Doctrine is also an examination of conscience <span class="p">¶86</span></li>
+        <li>Synodality, transparency, accountability; listening to victims of abuse; sharing of goods <span class="p">¶87–89</span></li>
+      </ul>
+    </div>
+    <figure class="media inline"><img src="images/10-integral-development.png" alt="A tree of light growing from open hands, its branches sheltering people of many ages and cultures, roots intertwined with both soil and gentle circuitry — integral, whole-person flourishing. Warm, organic." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 11 · CHAPTER THREE DIVIDER -->
+  <section class="slide divider" data-chapter="Chapter Three" data-title="Ch. 3 — Technology & Dominance">
+    <figure class="media cover"><img src="images/11-ch3-divider.png" alt="A vast server-cathedral: towering racks of glowing machines arranged like a nave, cold blue light contrasting with a single warm shaft of golden light breaking through — the grandeur of humanity amid the promise of AI. Awe and tension." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="eyebrow">Chapter Three</div>
+      <div class="chap-no">III</div>
+      <h1>Technology &amp; Dominance</h1>
+      <div class="sub">The grandeur of humanity in light of the promises of AI</div>
+    </div>
+  </section>
+
+  <!-- 12 · TECHNOCRATIC PARADIGM -->
+  <section class="slide split reverse" data-chapter="Chapter Three" data-title="The Technocratic Paradigm">
+    <div class="content">
+      <div class="eyebrow">Power &amp; the Paradigm · ¶92–96</div>
+      <h2>The technocratic <span class="accent">paradigm</span></h2>
+      <p class="lead">The tendency to let "efficiency, control, and profit alone" decide what matters — and what can be discarded.</p>
+      <ul class="points">
+        <li>"More power does not necessarily imply something better" <span class="p">¶93</span></li>
+        <li>Guardini: "Contemporary man has not been trained to use power well" <span class="p">¶93</span></li>
+        <li>Digital power now rests with a few private, transnational actors — not States <span class="p">¶95</span></li>
+      </ul>
+      <blockquote>The danger of "having more" without "being more."<cite>¶94</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/12-technocratic-paradigm.png" alt="A tiny human figure dwarfed beneath an immense gear-and-circuit machine that blots out the sky; a sliver of warm light at the edges. Conveys domination by a system of pure efficiency. Dramatic scale." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 13 · WHAT AI IS -->
+  <section class="slide split" data-chapter="Chapter Three" data-title="What AI Is — and Is Not">
+    <div class="content">
+      <div class="eyebrow">A Sober Definition · ¶97–101</div>
+      <h2>What AI is — <span class="accent">and is not</span></h2>
+      <p class="lead">AI systems "merely imitate certain functions of human intelligence," often surpassing us in speed and computation. But —</p>
+      <ul class="points">
+        <li>They "do not undergo experiences, do not possess a body, do not feel joy or pain" <span class="p">¶99</span></li>
+        <li>They "do not know from within what love, work, friendship or responsibility mean" <span class="p">¶99</span></li>
+        <li>More "cultivated" than "built" — even their makers' understanding is limited <span class="p">¶98</span></li>
+      </ul>
+      <blockquote>When words are simulated, they do not build genuine relationships, but only their appearance.<cite>¶100</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/13-what-ai-is.png" alt="A glowing face made of fragmented mirror-shards and data reflecting a real human face beside it; the reflection is brilliant but hollow, lacking warmth. Thoughtful contrast between imitation and personhood." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 14 · DISARM AI -->
+  <section class="slide split reverse" data-chapter="Chapter Three" data-title="Disarm AI">
+    <div class="content">
+      <div class="eyebrow">Responsibility &amp; Governance · ¶102–111</div>
+      <h2>"<span class="accent">Disarm</span> AI"</h2>
+      <p class="lead">"We cannot consider AI to be morally neutral" (¶104). Every tool embeds choices in what it measures, ignores, and optimizes.</p>
+      <ul class="points">
+        <li>Clear responsibility, transparency &amp; accountability at every stage <span class="p">¶105</span></li>
+        <li>Data managed as a "common or shared good," not sold off to a few <span class="p">¶108</span></li>
+        <li>To developers: "every design choice reflects a vision of humanity" <span class="p">¶111</span></li>
+      </ul>
+      <blockquote>To disarm does not mean rejecting technology, but preventing it from dominating humanity.<cite>¶110</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/14-disarm-ai.png" alt="Open human hands gently cradling and re-shaping a glowing AI core, lowering it from an aggressive weapon-like form into a calm, open, lantern-like light shared among a community. Hopeful, careful stewardship." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 15 · TRANSHUMANISM -->
+  <section class="slide split" data-chapter="Chapter Three" data-title="Transhumanism & Posthumanism">
+    <div class="content">
+      <div class="eyebrow">Underlying Narratives · ¶115–117</div>
+      <h2>Transhumanism &amp; <span class="accent">posthumanism</span></h2>
+      <p class="lead">An "archipelago" of currents that read progress as surpassing the human condition.</p>
+      <ul class="points">
+        <li><b>Transhumanism:</b> enhance the human through technology <span class="p">¶116</span></li>
+        <li><b>Posthumanism:</b> hybridize and surpass the human entirely <span class="p">¶116</span></li>
+        <li>The real issue is "not the use of technology as such, but the vision that underlies it" <span class="p">¶117</span></li>
+      </ul>
+      <blockquote>In the name of progress, "necessary sacrifices" of the most vulnerable may begin to be justified.<cite>¶117</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/15-transhumanism.png" alt="A figure dissolving upward into machine parts and abstract data, reaching for a cold artificial light, while its warm human heart is left behind glowing below — the seduction and the loss of an 'enhanced' humanity. Surreal, cautionary." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 16 · FLOURISHING THROUGH LIMITS -->
+  <section class="slide feature" data-chapter="Chapter Three" data-title="Flourishing Through Limits">
+    <figure class="media cover"><img src="images/16-flourishing-through-limits.png" alt="An elderly hand and a young hand joined at a bedside in warm lamplight; the scene radiates tenderness and quiet strength. Limitation, care, and the maturing of the human heart. Intimate, Rembrandt-like glow." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="card">
+        <div class="eyebrow">The Limit, the Heart, the Grandeur · ¶118–125</div>
+        <h2>Flourishing <span class="accent">through</span> limits</h2>
+        <p class="lead">Illness, aging, suffering, and vulnerability are not mere defects to be corrected.</p>
+        <blockquote>Humanity flourishes not despite limitations, but often through them.<cite>¶118</cite></blockquote>
+        <ul class="points">
+          <li>"To eliminate suffering entirely would mean… extinguishing love and desire as well" <span class="p">¶120</span></li>
+          <li>Frankl: man invented Auschwitz's gas chambers — yet also entered them "with the Lord's Prayer or the Shema Yisrael on his lips" <span class="p">¶121</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 · TWO CITIES TWO LOVES -->
+  <section class="slide split reverse" data-chapter="Chapter Three" data-title="Two Cities, Two Loves">
+    <div class="content">
+      <div class="eyebrow">The Authentic "More than Human" · ¶126–130</div>
+      <h2>Two cities, <span class="accent">two loves</span></h2>
+      <p class="lead">The true "more than human" comes not from "technological divinization" but from God's grace received in Christ.</p>
+      <ul class="points">
+        <li>"We become fully human when we become more than human" — Francis <span class="p">¶128</span></li>
+        <li>Augustine's two loves: love of God, or exclusive love of self <span class="p">¶130</span></li>
+      </ul>
+      <blockquote>The construction of Babel or the rebuilding of Jerusalem begins within each one of us.<cite>¶130</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/17-two-cities-two-loves.png" alt="A single human heart at the center of a fork in the road: one path climbs toward a cold self-glorifying tower, the other descends warmly toward a community gathered in love. Augustine's two cities. Symbolic, balanced." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 18 · CHAPTER FOUR DIVIDER -->
+  <section class="slide divider" data-chapter="Chapter Four" data-title="Ch. 4 — Truth, Work, Freedom">
+    <figure class="media cover"><img src="images/18-ch4-divider.png" alt="A bustling modern public square at dusk where screens, marketplaces, classrooms and workshops glow together; threads of golden light weave between people, suggesting truth, work and freedom in the digital age. Layered, human, hopeful." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="eyebrow">Chapter Four</div>
+      <div class="chap-no">IV</div>
+      <h1>Safeguarding Humanity at a Time of Transformation</h1>
+      <div class="sub">Truth · Work · Freedom</div>
+    </div>
+  </section>
+
+  <!-- 19 · TRUTH AS A COMMON GOOD -->
+  <section class="slide split" data-chapter="Chapter Four" data-title="Truth as a Common Good">
+    <div class="content">
+      <div class="eyebrow">Truth &amp; Democracy · ¶132–138</div>
+      <h2>Truth as a <span class="accent">common good</span></h2>
+      <p class="lead">Disinformation did not begin with AI, "yet today it finds a powerful amplifier in AI" (¶132). Truth is both rational (verification) and relational (trust).</p>
+      <ul class="points">
+        <li>Democracy needs "a solid concordance with the facts" <span class="p">¶134</span></li>
+        <li>We must promote an "ecology of communication" <span class="p">¶137</span></li>
+      </ul>
+      <blockquote>The ideal subjects of totalitarianism are people for whom the distinction between true and false no longer exists. — Arendt<cite>¶134</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/19-truth-common-good.png" alt="A lone steady candle of truth held up amid a swirling storm of fragmented screens, deepfaked faces and noise; the candle's warm light cuts through the chaos. Tension between clarity and manipulation." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 20 · EDUCATION -->
+  <section class="slide split reverse" data-chapter="Chapter Four" data-title="An Educational Alliance">
+    <div class="content">
+      <div class="eyebrow">Education &amp; Schools · ¶139–147</div>
+      <h2>An educational <span class="accent">alliance</span></h2>
+      <p class="lead">Education is "a long journey requiring patience." The danger: AI extinguishing "the desire to ask questions" (¶140).</p>
+      <ul class="points">
+        <li>Protect minors: age limits, platform accountability, "digital sobriety" <span class="p">¶141–142</span></li>
+        <li>An alliance of policy-makers, schools &amp; families <span class="p">¶142</span></li>
+      </ul>
+      <blockquote>Schools offer what the digital sphere cannot: a shared time for learning and trustworthy relationships.<cite>¶147</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/20-education.png" alt="A teacher and children gathered around a real book and a small plant in warm classroom light, a tablet set gently aside; curiosity and patient learning. Wholesome, hopeful, human-centered education." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 21 · DIGNITY OF WORK -->
+  <section class="slide split" data-chapter="Chapter Four" data-title="The Dignity of Work">
+    <div class="content">
+      <div class="eyebrow">Work in the Digital Transition · ¶148–164</div>
+      <h2>The dignity of <span class="accent">work</span></h2>
+      <p class="lead">Work is "the essential key" to the social question — not merely a means of income, but a path of dignity and maturity.</p>
+      <ul class="points">
+        <li>AI can "de-skill workers, subject them to automated surveillance" <span class="p">¶150</span></li>
+        <li>"The human person is an end, not a means" <span class="p">¶152</span></li>
+        <li>Set social criteria for innovation: protect, retrain, include <span class="p">¶156</span></li>
+      </ul>
+      <blockquote>Design systems centered on the human person, and not solely on performance.<cite>¶150</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/21-dignity-of-work.png" alt="A skilled worker and a collaborative robot arm working side by side with mutual respect; the human's face is engaged and dignified, the machine clearly in a supporting role. Warm industrial light." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 22 · FAMILIES & YOUNG PEOPLE -->
+  <section class="slide split reverse" data-chapter="Chapter Four" data-title="Families & Young People">
+    <div class="content">
+      <div class="eyebrow">Conditions for Hope · ¶165–169</div>
+      <h2>Families &amp; <span class="accent">young people</span></h2>
+      <p class="lead">The family is "the fundamental and irreplaceable cell" of society — yet fragile before the transformations reshaping work.</p>
+      <ul class="points">
+        <li>Job insecurity is "particularly devastating" for the young <span class="p">¶167</span></li>
+        <li>Needed: stable work, healthy rest, accessible retraining, supportive ties <span class="p">¶169</span></li>
+        <li>"Political creativity" that places family &amp; coming generations at the center <span class="p">¶168</span></li>
+      </ul>
+    </div>
+    <figure class="media inline"><img src="images/22-families-young-people.png" alt="A multigenerational family sharing a meal around a warm table at home, faces lit by candlelight and conversation rather than screens; young and old together. Tender, hopeful, intimate." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 23 · NEW FORMS OF SLAVERY -->
+  <section class="slide split" data-chapter="Chapter Four" data-title="The Hidden Chain">
+    <div class="content">
+      <div class="eyebrow">New Forms of Slavery · ¶170–179</div>
+      <h2>The hidden <span class="accent">chain</span></h2>
+      <p class="lead">"Nothing in the world of AI is immaterial or magical" (¶173). Every flawless answer rests on a long chain of human mediation.</p>
+      <ul class="points">
+        <li>Invisible labor: data labeling &amp; content moderation, often young women <span class="p">¶173</span></li>
+        <li>Children mining the rare earths that AI depends on <span class="p">¶173</span></li>
+        <li>"Data colonialism" — appropriating personal lives as information <span class="p">¶178</span></li>
+      </ul>
+      <blockquote>In the name of the Church, I sincerely ask for pardon.<cite>On the Church's historic delay over slavery · ¶176</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/23-hidden-chain.png" alt="Behind a single glowing smartphone screen, a long shadowed chain of unseen workers — a content moderator, a miner child, a data labeler — rendered with somber dignity and a faint redemptive light. Sobering, compassionate." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 24 · CHAPTER FIVE DIVIDER -->
+  <section class="slide divider" data-chapter="Chapter Five" data-title="Ch. 5 — Power & the Civilization of Love">
+    <figure class="media cover"><img src="images/24-ch5-divider.png" alt="A war-darkened landscape on one horizon giving way to a dawning city of peace on the other, a single dove of light crossing between them. The culture of power versus the civilization of love. Epic, hopeful." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="eyebrow">Chapter Five</div>
+      <div class="chap-no">V</div>
+      <h1>The Culture of Power &amp; the Civilization of Love</h1>
+      <div class="sub">War, weapons, and the demanding project of peace</div>
+    </div>
+  </section>
+
+  <!-- 25 · CULTURE OF POWER -->
+  <section class="slide split reverse" data-chapter="Chapter Five" data-title="The Culture of Power">
+    <div class="content">
+      <div class="eyebrow">The Normalization of War · ¶188–209</div>
+      <h2>The culture of <span class="accent">power</span></h2>
+      <p class="lead">A "paradigm shift": "a troubling revival of war as an instrument of international politics" (¶190), with eroding ethical limits.</p>
+      <ul class="points">
+        <li>Algorithms that "prioritize conflict and confrontation" <span class="p">¶190</span></li>
+        <li>A "disconcerting loss of historical memory" <span class="p">¶191</span></li>
+        <li>A "false realism" that dismisses peace as utopian <span class="p">¶205</span></li>
+      </ul>
+      <blockquote>The "just war" theory… is now outdated.<cite>¶192</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/25-culture-of-power.png" alt="A chessboard of the world where missiles, screens and currency loom as game pieces over tiny human figures; cold, polarized light and propaganda fragments in the air. The normalization of conflict. Stark, cautionary." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 26 · WEAPONS & AI -->
+  <section class="slide split" data-chapter="Chapter Five" data-title="Weapons & AI">
+    <div class="content">
+      <div class="eyebrow">Decisions of Life &amp; Death · ¶197–200</div>
+      <h2>Weapons &amp; <span class="accent">AI</span></h2>
+      <p class="lead">Autonomous weapons make war more "feasible" and less subject to human control.</p>
+      <ul class="points">
+        <li>Three criteria: personal responsibility · moral timeframe · protection of civilians <span class="p">¶199</span></li>
+        <li>Lethal decisions must stay under "effective, self-aware and responsible human control" <span class="p">¶200</span></li>
+      </ul>
+      <blockquote>No algorithm can make war morally acceptable.<cite>¶198</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/26-weapons-and-ai.png" alt="A human hand poised firmly over an autonomous targeting interface, refusing to surrender the decision to the machine; a faint reticle dissolves before a human face. Tense, moral, restrained." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 27 · CIVILIZATION OF LOVE -->
+  <section class="slide" data-chapter="Chapter Five" data-title="Building the Civilization of Love">
+    <div class="wrap">
+      <div class="eyebrow">Building the Civilization of Love · ¶210–227</div>
+      <h2>Five paths to a <span class="accent">civilization of love</span></h2>
+      <p class="lead">"No naïve utopia, but a demanding project" — translating charity into structures of justice (¶186).</p>
+      <div class="paths">
+        <div class="pa"><span class="n">1</span><h4>Disarm words</h4><p>"Let us disarm words and we will help to disarm the world." ¶214</p></div>
+        <div class="pa"><span class="n">2</span><h4>Peace through justice</h4><p>"Do you wish for peace? Then practice justice!" — Augustine. ¶215</p></div>
+        <div class="pa"><span class="n">3</span><h4>The victims' view</h4><p>"Touch the wounded flesh" of those who suffer. ¶216</p></div>
+        <div class="pa"><span class="n">4</span><h4>Healthy realism</h4><p>Neither idealism nor cynicism; peace as the fruit of justice. ¶218</p></div>
+        <div class="pa"><span class="n">5</span><h4>Revive dialogue</h4><p>"Let us meet, let us talk, let us negotiate! War is never inevitable." ¶222</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 28 · CONCLUSION DIVIDER -->
+  <section class="slide divider" data-chapter="Conclusion" data-title="Conclusion — The Word Became Flesh">
+    <figure class="media cover"><img src="images/28-conclusion-divider.png" alt="A radiant nativity-like point of warm light descending into a humble, fragile human scene at the heart of a vast night; gentle gold spreading outward. The Incarnation at the center of history. Reverent, luminous." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="eyebrow">Conclusion</div>
+      <h1>The Word Became Flesh</h1>
+      <div class="sub">A sober yet demanding program for Christian life in the era of AI</div>
+    </div>
+  </section>
+
+  <!-- 29 · PROGRAM FOR CHRISTIAN LIFE -->
+  <section class="slide split" data-chapter="Conclusion" data-title="A Program for Christian Life">
+    <div class="content">
+      <div class="eyebrow">The Construction Site of Our Time · ¶229–240</div>
+      <h2>A program for <span class="accent">Christian life</span></h2>
+      <p class="lead">"Let each builder choose with care how to build" (1 Cor 3:10). Four daily calls:</p>
+      <div class="calls">
+        <div class="c"><h4>Be faithful to truth</h4><p>Cultivate hearts that love the truth over immediate results. ¶237</p></div>
+        <div class="c"><h4>Invest in education</h4><p>Treat the digital world as a continent to be evangelized. ¶238</p></div>
+        <div class="c"><h4>Cultivate relationships</h4><p>Cherish places where physical presence remains crucial. ¶239</p></div>
+        <div class="c"><h4>Love justice &amp; peace</h4><p>Examine the supply chains and mechanisms that profit from war. ¶240</p></div>
+      </div>
+    </div>
+    <figure class="media inline"><img src="images/29-construction-of-hope.png" alt="A figure modeled on Nehemiah surveying a half-rebuilt luminous city wall at dawn, blueprint of light in hand, people working brick by brick behind. Quiet resolve, shared rebuilding, hope. Warm, epic-intimate." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 30 · MAGNIFICAT -->
+  <section class="slide split reverse" data-chapter="Conclusion" data-title="The Song of Hope">
+    <div class="content">
+      <div class="eyebrow">The Song of Hope · ¶243–244</div>
+      <h2>The <span class="accent">Magnificat</span></h2>
+      <p class="lead">Mary's song reveals God who "has scattered the proud… lifted up the lowly… filled the hungry with good things."</p>
+      <ul class="points">
+        <li>See history "through the eyes of the little ones, rather than the powerful" <span class="p">¶244</span></li>
+        <li>Mary as "poet and prophetess of Redemption" <span class="p">¶244</span></li>
+      </ul>
+      <blockquote>No computational system can create a heart that gives itself, or a conscience that discerns good from evil.<cite>¶233</cite></blockquote>
+    </div>
+    <figure class="media inline"><img src="images/30-magnificat.png" alt="A young woman with humble strength singing toward a breaking dawn, golden light gathering the lowly, hungry and forgotten around her while distant towers of pride dim. The Magnificat as a hymn of hope. Luminous." onerror="ph(this)"></figure>
+  </section>
+
+  <!-- 31 · CLOSING -->
+  <section class="slide title" data-chapter="Conclusion" data-title="Weavers of Hope">
+    <figure class="media cover"><img src="images/31-closing.png" alt="At first light, countless threads of warm gold being woven by many hands across a renewed city under a vast hopeful sky — humanity as 'weavers of hope.' Expansive, radiant, peaceful, with open sky for text." onerror="ph(this)"></figure>
+    <div class="wrap">
+      <div class="kicker">In closing</div>
+      <h1 style="font-size:clamp(40px,8vw,104px)">Weavers of hope</h1>
+      <div class="subtitle">"Even the era of AI can become a time in which the Holy Spirit brings about the civilization of love." (¶245)</div>
+      <div class="meta">Given at Rome, at Saint Peter's, on 15 May 2026<br><b style="color:var(--gold-soft)">LEO PP. XIV</b></div>
+    </div>
+  </section>
+
+</div><!-- /stage -->
+
+<div class="edge left" id="edgeL" title="Previous"></div>
+<div class="edge right" id="edgeR" title="Next"></div>
+
+<div class="hud br">
+  <button class="navbtn" id="prevBtn" title="Previous (←)">‹</button>
+  <span class="counter"><b id="cur">1</b> / <span id="tot">31</span></span>
+  <button class="navbtn" id="nextBtn" title="Next (→)">›</button>
+</div>
+
+<div class="hint">
+  <kbd>←</kbd><kbd>→</kbd> navigate · <kbd>M</kbd> index · <kbd>F</kbd> fullscreen
+</div>
+
+<!-- TOC -->
+<div class="toc" id="toc">
+  <button class="navbtn close" id="tocClose" title="Close (Esc)">✕</button>
+  <h3>Magnifica Humanitas</h3>
+  <div class="sb">Index · click any slide to jump</div>
+  <ol id="tocList"></ol>
+</div>
+
+<script>
+  // ---- Placeholder renderer (fires when an image file is missing) ----
+  function ph(img){
+    var media = img.parentElement;
+    var file = img.getAttribute('src');
+    var cap  = img.getAttribute('alt') || '';
+    media.classList.add('is-ph');
+    var d = document.createElement('div');
+    d.className = 'ph';
+    d.innerHTML =
+      '<div class="ph-mark">&#9638;</div>' +
+      '<div class="ph-tag">Image placeholder</div>' +
+      '<div class="ph-file">' + file + '</div>' +
+      '<div class="ph-cap">' + cap + '</div>';
+    media.appendChild(d);
+    img.remove();
+  }
+
+  // ---- Slideshow engine ----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var progress = document.getElementById('progress');
+  var chip = document.getElementById('chip');
+  var cur = document.getElementById('cur');
+  document.getElementById('tot').textContent = slides.length;
+
+  function render(){
+    slides.forEach(function(s,n){ s.classList.toggle('active', n===i); });
+    progress.style.width = ((i)/(slides.length-1)*100) + '%';
+    chip.textContent = slides[i].dataset.chapter || '';
+    cur.textContent = (i+1);
+    if (location.hash !== '#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+  }
+  function go(n){ i = Math.max(0, Math.min(slides.length-1, n)); render(); }
+  function next(){ go(i+1); }
+  function prev(){ go(i-1); }
+
+  document.getElementById('nextBtn').onclick = next;
+  document.getElementById('prevBtn').onclick = prev;
+  document.getElementById('edgeR').onclick = next;
+  document.getElementById('edgeL').onclick = prev;
+
+  document.addEventListener('keydown', function(e){
+    if (toc.classList.contains('open')){ if(e.key==='Escape'||e.key==='m'||e.key==='M'){toc.classList.remove('open');} return; }
+    switch(e.key){
+      case 'ArrowRight': case ' ': case 'PageDown': next(); e.preventDefault(); break;
+      case 'ArrowLeft': case 'PageUp': prev(); e.preventDefault(); break;
+      case 'Home': go(0); break;
+      case 'End': go(slides.length-1); break;
+      case 'f': case 'F':
+        if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); }
+        else { document.exitFullscreen&&document.exitFullscreen(); }
+        break;
+      case 'm': case 'M': toc.classList.add('open'); break;
+    }
+  });
+
+  // touch swipe
+  var tx=0, ty=0;
+  document.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); }
+  },{passive:true});
+
+  // ---- TOC ----
+  var toc = document.getElementById('toc');
+  var tocList = document.getElementById('tocList');
+  slides.forEach(function(s,n){
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="num">'+(n+1)+'</span><span><span class="cc">'+(s.dataset.chapter||'')+'</span><span class="ti">'+(s.dataset.title||'')+'</span></span>';
+    li.onclick = function(){ go(n); toc.classList.remove('open'); };
+    tocList.appendChild(li);
+  });
+  document.getElementById('menuBtn').onclick = function(){ toc.classList.toggle('open'); };
+  document.getElementById('tocClose').onclick = function(){ toc.classList.remove('open'); };
+
+  // deep link on load
+  var start = parseInt((location.hash||'').replace('#',''),10);
+  if(start>=1 && start<=slides.length) i = start-1;
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Dependencies (reinstall with `npm install`)
+node_modules/
+
+# Playwright screenshot output (regenerable via capture.js)
+captures/
+test-results/
+playwright-report/
+
+# Local working assets — original unsorted image dumps, not part of the published deck
+untitled-images/
+
+# Local tooling / editor / OS cruft
+.claude/
+.DS_Store
+.AppleDouble
+Thumbs.db
+.vscode/
+.idea/
+*.log
+npm-debug.log*
